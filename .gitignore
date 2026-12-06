@@ -1,0 +1,28 @@
+# Credentials and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.*
+
+# OS/editor/build artifacts
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+node_modules/
+dist/
+build/
+*.log
+
+# Windows desktop package files
+*.exe
+*.dll
+*.pak
+*.dat
+*.bin
+*.nw
