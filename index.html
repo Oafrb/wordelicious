@@ -1,22 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
-<title>Wordelicious</title>
-<style>html,body{margin:0;padding:0;width:100%;height:100%;background:#000;color:#fff;overflow:hidden;touch-action:none}#c2canvasdiv{width:100%;height:100%;display:flex;align-items:center;justify-content:center}canvas{touch-action:none;max-width:100vw;max-height:100vh;object-fit:contain}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="Play Wordelicious in your browser.">
+  <link rel="icon" type="image/png" href="icon-32.png">
+  <title>Wordelicious</title>
+  <style>
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      touch-action: none;
+    }
+
+    #c2canvasdiv {
+      position: fixed !important;
+      inset: 0 !important;
+      display: grid !important;
+      width: auto !important;
+      height: auto !important;
+      margin: 0 !important;
+      overflow: hidden;
+      place-items: center;
+    }
+
+    #c2canvas {
+      position: relative !important;
+      inset: auto !important;
+      display: block;
+      width: min(100vw, 75vh) !important;
+      height: min(100vh, 133.333333vw) !important;
+      max-width: 100vw;
+      max-height: 100vh;
+      touch-action: none;
+    }
+  </style>
 </head>
 <body>
-<div id="c2canvasdiv"><canvas id="c2canvas" width="384" height="512"></canvas></div>
-<script src="jquery-2.1.1.min.js"></script>
-<script src="c2runtime.js"></script>
-<script>
-(function(){
-  function start(){ cr_createRuntime("c2canvas"); }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true}); else start();
-  document.addEventListener("visibilitychange",function(){ if(typeof cr_setSuspended==="function") cr_setSuspended(document.hidden); });
-})();
-</script>
+  <div id="c2canvasdiv">
+    <canvas id="c2canvas" width="384" height="512"></canvas>
+  </div>
+
+  <script src="keyboard-controls.js"></script>
+  <script src="jquery-2.1.1.min.js"></script>
+  <script src="c2runtime.js"></script>
+  <script>
+    (function () {
+      function startGame() {
+        cr_createRuntime("c2canvas");
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", startGame, { once: true });
+      } else {
+        startGame();
+      }
+
+      document.addEventListener("visibilitychange", function () {
+        if (typeof cr_setSuspended === "function") {
+          cr_setSuspended(document.hidden);
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
