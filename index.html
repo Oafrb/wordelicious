@@ -70,9 +70,38 @@
 
     #page-back { left: 0; }
     #page-next { right: 0; }
+
+    #mobile-typing {
+      display: none;
+    }
+
+    @media (pointer: coarse) {
+      #mobile-typing {
+        display: block;
+        position: fixed;
+        z-index: 5;
+        top: max(10px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(88vw, 340px);
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #aaa;
+        border-radius: 8px;
+        background: #fff;
+        color: #111;
+        font: 16px/1.25 system-ui, sans-serif;
+        text-align: center;
+        touch-action: manipulation;
+      }
+    }
   </style>
 </head>
 <body>
+  <input id="mobile-typing" type="text" inputmode="text" autocomplete="off"
+    autocapitalize="characters" autocorrect="off" spellcheck="false"
+    aria-label="Tap to open the keyboard and type into Wordelicious"
+    placeholder="Tap to type · Return = Next · Delete = Back">
   <div id="c2canvasdiv">
     <div id="game-stage">
       <canvas id="c2canvas" width="384" height="512"></canvas>
@@ -103,6 +132,48 @@
 
       bindPageButton("page-back", "ArrowLeft", 37);
       bindPageButton("page-next", "ArrowRight", 39);
+
+      var mobileTyping = document.getElementById("mobile-typing");
+
+      function sendGameKey(key, code, keyCode) {
+        ["keydown", "keyup"].forEach(function (type) {
+          document.dispatchEvent(new KeyboardEvent(type, {
+            key: key, code: code, keyCode: keyCode, which: keyCode,
+            bubbles: true, cancelable: true
+          }));
+        });
+      }
+
+      mobileTyping.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sendGameKey("ArrowRight", "ArrowRight", 39);
+        } else if (event.key === "Backspace") {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          sendGameKey("ArrowLeft", "ArrowLeft", 37);
+        } else if (event.key.length === 1) {
+          // Let the native input event carry the character, avoiding duplicate key events.
+          event.stopImmediatePropagation();
+        }
+      }, true);
+
+      mobileTyping.addEventListener("keyup", function (event) {
+        if (event.key.length === 1 || event.key === "Enter" || event.key === "Backspace") {
+          event.stopImmediatePropagation();
+        }
+      }, true);
+
+      mobileTyping.addEventListener("input", function () {
+        var typed = mobileTyping.value;
+        mobileTyping.value = "";
+        Array.from(typed).forEach(function (character) {
+          var key = character.toUpperCase();
+          var code = /^[A-Z]$/.test(key) ? "Key" + key : "Unidentified";
+          sendGameKey(key, code, key.length === 1 ? key.charCodeAt(0) : 0);
+        });
+      });
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", startGame, { once: true });
