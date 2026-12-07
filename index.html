@@ -100,7 +100,7 @@
         height: var(--keyboard-height);
         box-sizing: border-box;
         flex-direction: column;
-        justify-content: space-evenly;
+        justify-content: center;
         gap: 4px;
         padding: 6px 5px max(5px, env(safe-area-inset-bottom, 0px));
         border-top: 1px solid #a28ba8;
@@ -123,29 +123,41 @@
       }
 
       .keyboard-row {
-        display: flex;
+        display: grid;
+        height: 44px;
         min-height: 0;
-        flex: 1 1 0;
-        max-height: clamp(44px, 7vh, 58px);
+        flex: 0 0 44px;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
         align-items: stretch;
         justify-content: center;
         gap: clamp(2px, 1vw, 5px);
       }
 
-      #keyboard-home-row { width: 91%; align-self: center; }
+      #keyboard-home-row {
+        width: 91%;
+        align-self: center;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+      }
+
+      #keyboard-bottom-row {
+        grid-template-columns: 1.45fr repeat(7, minmax(0, 1fr)) 1.45fr;
+      }
 
       .keyboard-key {
+        display: grid;
         min-width: 0;
-        flex: 1 1 0;
         padding: 0;
-        border: 0;
-        border-radius: 4px;
-        background-color: transparent;
+        border: 1px solid #a28ba8;
+        border-radius: 5px;
+        place-items: center;
+        background-color: #443347;
         background-repeat: no-repeat;
-        background-size: 3600% 100%;
-        color: transparent;
-        font-size: 0;
-        line-height: 1;
+        background-size: 100% 100%;
+        image-rendering: pixelated;
+        color: #fff;
+        font: 700 clamp(15px, 4.2vw, 18px)/1 system-ui, sans-serif;
+        text-shadow: 0 1px 1px #1b111c;
+        box-shadow: 0 2px 0 #201721;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
@@ -155,8 +167,12 @@
         transform: translateY(1px);
       }
 
+      .keyboard-key:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 1px;
+      }
+
       .keyboard-action {
-        flex: 1.45 1 0;
         border: 1px solid #927d98;
         background-color: #453649;
         color: #fff;
@@ -172,7 +188,7 @@
 
     @media (pointer: coarse), (max-width: 700px) {
       .keyboard-key {
-        background-image: url("keyboard.png");
+        background-image: url("keyboard-key.png");
       }
 
       .keyboard-action {
@@ -195,6 +211,7 @@
       #mobile-keyboard { gap: 3px; padding-top: 4px; }
       .keyboard-heading { height: 15px; flex-basis: 15px; }
       .keyboard-action { font-size: 12px; }
+      .keyboard-row { height: 40px; flex-basis: 40px; }
     }
 
   </style>
@@ -238,13 +255,12 @@
         });
       }
 
-      function addLetterKey(row, letter, index) {
+      function addLetterKey(row, letter) {
         var button = document.createElement("button");
         button.type = "button";
         button.className = "keyboard-key";
         button.setAttribute("aria-label", letter);
         button.textContent = letter;
-        button.style.backgroundPosition = (index / 35 * 100) + "% center";
         button.addEventListener("click", function () {
           sendGameKey(letter, "Key" + letter, letter.charCodeAt(0));
         });
@@ -263,20 +279,19 @@
         row.appendChild(button);
       }
 
-      var keycapOrder = "UASDQWERTYIOPFGHJKLZXCVBNM0123456789";
       var topRow = document.getElementById("keyboard-top-row");
       var homeRow = document.getElementById("keyboard-home-row");
       var bottomRow = document.getElementById("keyboard-bottom-row");
 
       "QWERTYUIOP".split("").forEach(function (letter) {
-        addLetterKey(topRow, letter, keycapOrder.indexOf(letter));
+        addLetterKey(topRow, letter);
       });
       "ASDFGHJKL".split("").forEach(function (letter) {
-        addLetterKey(homeRow, letter, keycapOrder.indexOf(letter));
+        addLetterKey(homeRow, letter);
       });
       addActionKey(bottomRow, "⌫", "Backspace / Back", "ArrowLeft", 37);
       "ZXCVBNM".split("").forEach(function (letter) {
-        addLetterKey(bottomRow, letter, keycapOrder.indexOf(letter));
+        addLetterKey(bottomRow, letter);
       });
       addActionKey(bottomRow, "↵", "Enter / Next", "ArrowRight", 39);
 
