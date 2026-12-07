@@ -158,17 +158,27 @@
 
       var mobileTyping = document.getElementById("mobile-typing");
       var keyboardButton = document.getElementById("keyboard-button");
+      var mobileKeyboardOpened = false;
 
       function openMobileKeyboard() {
         mobileTyping.focus({ preventScroll: true });
+        mobileKeyboardOpened = true;
       }
 
       keyboardButton.addEventListener("click", openMobileKeyboard);
       document.getElementById("c2canvas").addEventListener("pointerdown", function () {
         if (window.matchMedia("(pointer: coarse)").matches) {
-          openMobileKeyboard();
+          if (mobileKeyboardOpened && document.activeElement === mobileTyping) {
+            sendGameKey("ArrowRight", "ArrowRight", 39);
+          } else {
+            openMobileKeyboard();
+          }
         }
       }, { passive: true });
+
+      mobileTyping.addEventListener("blur", function () {
+        mobileKeyboardOpened = false;
+      });
 
       function updateVisualViewport() {
         var viewport = window.visualViewport;
