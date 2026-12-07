@@ -134,21 +134,19 @@
         display: grid;
         min-width: 0;
         padding: 0;
-        border: 1px solid #a28ba8;
-        border-radius: 5px;
+        border: 0;
+        border-radius: 0;
         place-items: center;
-        background-color: #443347;
+        background-color: transparent;
         background-repeat: no-repeat;
         background-size: 100% 100%;
         image-rendering: pixelated;
         color: #fff;
         font: 600 14px/1 system-ui, sans-serif;
-        box-shadow: 0 2px 0 #201721;
+        box-shadow: none;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
-
-      .keyboard-key { background-image: url("keyboard-key.png"); }
 
       .keyboard-letter-key {
         background-image: url("keyboard.png");
@@ -166,12 +164,11 @@
       }
 
       .keyboard-action {
-        border: 1px solid #927d98;
-        background-color: #453649;
+        border: 0;
+        background-color: transparent;
         color: #fff;
+        background-image: none;
       }
-
-      .keyboard-action:active { background-color: #6a5570; }
 
       .bitmap-glyph {
         width: 10px;
