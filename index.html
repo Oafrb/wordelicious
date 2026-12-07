@@ -150,6 +150,11 @@
 
       .keyboard-key { background-image: url("keyboard-key.png"); }
 
+      .keyboard-letter-key {
+        background-image: url("keyboard.png");
+        background-size: 3700% 100%;
+      }
+
       .keyboard-key:active {
         filter: brightness(1.35);
         transform: translateY(1px);
@@ -164,18 +169,23 @@
         border: 1px solid #927d98;
         background-color: #453649;
         color: #fff;
-        font: 600 15px/1 system-ui, sans-serif;
       }
 
       .keyboard-action:active { background-color: #6a5570; }
 
       .bitmap-glyph {
-        width: 18px;
-        height: 18px;
+        width: 10px;
+        height: 13px;
         background-image: url("day_text.png");
         background-repeat: no-repeat;
         background-size: 800% 1600%;
         image-rendering: pixelated;
+      }
+
+      .bitmap-label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
     }
 
@@ -184,10 +194,6 @@
     }
 
     @media (pointer: coarse), (max-width: 700px) {
-      .keyboard-action {
-        background-image: none;
-      }
-
       #mobile-keyboard {
         background: #000;
       }
@@ -249,16 +255,10 @@
       function addLetterKey(row, letter) {
         var button = document.createElement("button");
         button.type = "button";
-        button.className = "keyboard-key";
+        button.className = "keyboard-key keyboard-letter-key";
         button.setAttribute("aria-label", letter);
-        var glyph = document.createElement("span");
-        var index = letter.charCodeAt(0) - 65;
-        var column = index % 8;
-        var rowIndex = Math.floor(index / 8);
-        glyph.className = "bitmap-glyph";
-        glyph.setAttribute("aria-hidden", "true");
-        glyph.style.backgroundPosition = (column / 7 * 100) + "% " + (rowIndex / 15 * 100) + "%";
-        button.appendChild(glyph);
+        var spriteIndex = { W:0,A:1,S:2,D:3,Q:4,E:5,R:6,T:7,Y:8,U:9,I:10,O:11,P:12,F:13,G:14,H:15,J:16,K:17,L:18,C:19,Z:20,X:21,V:23,B:24,N:25,M:26 }[letter];
+        button.style.backgroundPosition = (spriteIndex / 36 * 100) + "% 0%";
         button.addEventListener("click", function () {
           sendGameKey(letter, "Key" + letter, letter.charCodeAt(0));
         });
@@ -270,7 +270,17 @@
         button.type = "button";
         button.className = "keyboard-key keyboard-action";
         button.setAttribute("aria-label", ariaLabel);
-        button.textContent = label;
+        var bitmapLabel = document.createElement("span");
+        bitmapLabel.className = "bitmap-label";
+        bitmapLabel.setAttribute("aria-hidden", "true");
+        label.split("").forEach(function (letter) {
+          var glyph = document.createElement("span");
+          var index = letter.charCodeAt(0) - 65;
+          glyph.className = "bitmap-glyph";
+          glyph.style.backgroundPosition = (index % 8 / 7 * 100) + "% " + (Math.floor(index / 8) / 15 * 100) + "%";
+          bitmapLabel.appendChild(glyph);
+        });
+        button.appendChild(bitmapLabel);
         button.addEventListener("click", function () {
           sendGameKey(key, key, keyCode);
         });
@@ -287,7 +297,7 @@
       "ASDFGHJKL".split("").forEach(function (letter) {
         addLetterKey(homeRow, letter);
       });
-      addActionKey(bottomRow, "⌫", "Backspace / Back", "ArrowLeft", 37);
+      addActionKey(bottomRow, "BACK", "Backspace / Back", "ArrowLeft", 37);
       "ZXCVBNM".split("").forEach(function (letter) {
         addLetterKey(bottomRow, letter);
       });
