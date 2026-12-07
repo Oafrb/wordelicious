@@ -8,6 +8,12 @@
   <link rel="icon" type="image/png" href="icon-32.png">
   <title>Wordelicious</title>
   <style>
+    :root {
+      --visual-height: 100dvh;
+      --keyboard-height: 0px;
+      --game-area-height: var(--visual-height);
+    }
+
     html,
     body {
       width: 100%;
@@ -26,7 +32,7 @@
       left: 0 !important;
       display: grid !important;
       width: auto !important;
-      height: var(--visual-height, 100dvh) !important;
+      height: var(--game-area-height, var(--visual-height, 100dvh)) !important;
       margin: 0 !important;
       overflow: hidden;
       place-items: start center;
@@ -36,8 +42,8 @@
       position: relative !important;
       inset: auto !important;
       display: block;
-      width: min(100vw, calc(var(--visual-height, 100dvh) * 0.75)) !important;
-      height: min(var(--visual-height, 100dvh), 133.333333vw) !important;
+      width: min(100vw, calc(var(--game-area-height, var(--visual-height, 100dvh)) * 0.75)) !important;
+      height: min(var(--game-area-height, var(--visual-height, 100dvh)), 133.333333vw) !important;
       max-width: 100vw;
       max-height: 100vh;
       touch-action: none;
@@ -45,8 +51,8 @@
 
     #game-stage {
       position: relative;
-      width: min(100vw, calc(var(--visual-height, 100dvh) * 0.75));
-      height: min(var(--visual-height, 100dvh), 133.333333vw);
+      width: min(100vw, calc(var(--game-area-height, var(--visual-height, 100dvh)) * 0.75));
+      height: min(var(--game-area-height, var(--visual-height, 100dvh)), 133.333333vw);
       max-width: 100vw;
       max-height: 100vh;
     }
@@ -73,58 +79,127 @@
     #page-back { left: 0; }
     #page-next { right: 0; }
 
-    #mobile-typing {
+    #mobile-keyboard {
       display: none;
     }
 
-    @media (pointer: coarse) {
-      #mobile-typing {
-        display: block;
+    @media (pointer: coarse), (max-width: 700px) {
+      :root {
+        --minimum-keyboard-height: calc(180px + env(safe-area-inset-bottom, 0px));
+        --game-area-height: max(0px, min(calc(var(--visual-height) - var(--minimum-keyboard-height)), 133.333333vw));
+        --keyboard-height: calc(var(--visual-height) - min(var(--game-area-height), 133.333333vw));
+      }
+
+      #mobile-keyboard {
         position: fixed;
-        z-index: 5;
-        left: 1px;
-        bottom: 1px;
-        width: 1px;
-        height: 1px;
+        z-index: 7;
+        right: 0;
+        left: 0;
+        top: calc(var(--visual-top, 0px) + min(var(--game-area-height), 133.333333vw));
+        display: flex;
+        height: var(--keyboard-height);
+        box-sizing: border-box;
+        flex-direction: column;
+        justify-content: space-evenly;
+        gap: 4px;
+        padding: 6px 5px max(5px, env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid #a28ba8;
+        background: #17131a;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .keyboard-heading {
+        display: flex;
+        height: 18px;
+        flex: 0 0 18px;
+        align-items: center;
+        gap: 6px;
+        padding-left: 3px;
+        color: #d8c4dc;
+        font: 11px/1 system-ui, sans-serif;
+        letter-spacing: .08em;
+      }
+
+      .keyboard-row {
+        display: flex;
+        min-height: 0;
+        flex: 1 1 0;
+        max-height: clamp(44px, 7vh, 58px);
+        align-items: stretch;
+        justify-content: center;
+        gap: clamp(2px, 1vw, 5px);
+      }
+
+      #keyboard-home-row { width: 91%; align-self: center; }
+
+      .keyboard-key {
+        min-width: 0;
+        flex: 1 1 0;
         padding: 0;
         border: 0;
-        opacity: 0.01;
-        font-size: 16px;
+        border-radius: 4px;
+        background-color: transparent;
+        background-repeat: no-repeat;
+        background-size: 3600% 100%;
+        color: transparent;
+        font-size: 0;
+        line-height: 1;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
       }
 
-      #keyboard-button {
-        display: grid;
+      .keyboard-key:active {
+        filter: brightness(1.35);
+        transform: translateY(1px);
+      }
+
+      .keyboard-action {
+        flex: 1.45 1 0;
+        border: 1px solid #927d98;
+        background-color: #453649;
+        color: #fff;
+        font: 600 15px/1 system-ui, sans-serif;
+      }
+
+      .keyboard-action:active { background-color: #6a5570; }
+    }
+
+    #mobile-keyboard {
+      background-image: none;
+    }
+
+    @media (pointer: coarse), (max-width: 700px) {
+      .keyboard-key {
+        background-image: url("keyboard.png");
+      }
+
+      .keyboard-action {
+        background-image: none;
+      }
+
+      #mobile-keyboard {
+        background-image: none;
       }
     }
 
-    #keyboard-button {
-      display: none;
-      position: fixed;
-      z-index: 6;
-      top: max(8px, env(safe-area-inset-top));
-      right: max(8px, env(safe-area-inset-right));
-      width: 40px;
-      height: 40px;
-      place-items: center;
-      border: 1px solid #777;
-      border-radius: 50%;
-      background: rgba(0, 0, 0, .78);
-      color: white;
-      font: 20px/1 system-ui, sans-serif;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+    @media (max-height: 520px) and (pointer: coarse),
+      (max-height: 520px) and (max-width: 700px) {
+      :root {
+        --minimum-keyboard-height: calc(156px + env(safe-area-inset-bottom, 0px));
+        --game-area-height: max(0px, min(calc(var(--visual-height) - var(--minimum-keyboard-height)), 133.333333vw));
+        --keyboard-height: calc(var(--visual-height) - min(var(--game-area-height), 133.333333vw));
+      }
+
+      #mobile-keyboard { gap: 3px; padding-top: 4px; }
+      .keyboard-heading { height: 15px; flex-basis: 15px; }
+      .keyboard-action { font-size: 12px; }
     }
 
-    @media (pointer: coarse) {
-      #keyboard-button { display: grid; }
-    }
   </style>
 </head>
 <body>
-  <input id="mobile-typing" type="text" inputmode="text" autocomplete="off"
-    autocapitalize="characters" autocorrect="off" spellcheck="false"
-    aria-label="Type into Wordelicious">
-  <button id="keyboard-button" type="button" aria-label="Open keyboard" title="Open keyboard">⌨</button>
   <div id="c2canvasdiv">
     <div id="game-stage">
       <canvas id="c2canvas" width="384" height="512"></canvas>
@@ -132,6 +207,12 @@
       <button class="page-hit-target" id="page-next" type="button" aria-label="Go to next page"></button>
     </div>
   </div>
+  <section id="mobile-keyboard" aria-label="On-screen QWERTY keyboard">
+    <div class="keyboard-heading"><span>QWERTY KEYBOARD</span></div>
+    <div class="keyboard-row" id="keyboard-top-row"></div>
+    <div class="keyboard-row" id="keyboard-home-row"></div>
+    <div class="keyboard-row" id="keyboard-bottom-row"></div>
+  </section>
 
   <script src="keyboard-controls.js"></script>
   <script src="jquery-2.1.1.min.js"></script>
@@ -142,43 +223,65 @@
         cr_createRuntime("c2canvas");
       }
 
-      function bindPageButton(id, key, keyCode) {
-        document.getElementById(id).addEventListener("click", function () {
-          ["keydown", "keyup"].forEach(function (type) {
-            document.dispatchEvent(new KeyboardEvent(type, {
-              key: key, code: key, keyCode: keyCode, which: keyCode,
-              bubbles: true, cancelable: true
-            }));
-          });
+      function sendGameKey(key, code, keyCode) {
+        ["keydown", "keyup"].forEach(function (type) {
+          document.dispatchEvent(new KeyboardEvent(type, {
+            key: key, code: code, keyCode: keyCode, which: keyCode,
+            bubbles: true, cancelable: true
+          }));
         });
       }
 
-      bindPageButton("page-back", "ArrowLeft", 37);
-      bindPageButton("page-next", "ArrowRight", 39);
-
-      var mobileTyping = document.getElementById("mobile-typing");
-      var keyboardButton = document.getElementById("keyboard-button");
-      var mobileKeyboardOpened = false;
-
-      function openMobileKeyboard() {
-        mobileTyping.focus({ preventScroll: true });
-        mobileKeyboardOpened = true;
+      function bindPageButton(id, key, keyCode) {
+        document.getElementById(id).addEventListener("click", function () {
+          sendGameKey(key, key, keyCode);
+        });
       }
 
-      keyboardButton.addEventListener("click", openMobileKeyboard);
-      document.getElementById("c2canvas").addEventListener("pointerdown", function () {
-        if (window.matchMedia("(pointer: coarse)").matches) {
-          if (mobileKeyboardOpened && document.activeElement === mobileTyping) {
-            sendGameKey("ArrowRight", "ArrowRight", 39);
-          } else {
-            openMobileKeyboard();
-          }
-        }
-      }, { passive: true });
+      function addLetterKey(row, letter, index) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "keyboard-key";
+        button.setAttribute("aria-label", letter);
+        button.textContent = letter;
+        button.style.backgroundPosition = (index / 35 * 100) + "% center";
+        button.addEventListener("click", function () {
+          sendGameKey(letter, "Key" + letter, letter.charCodeAt(0));
+        });
+        row.appendChild(button);
+      }
 
-      mobileTyping.addEventListener("blur", function () {
-        mobileKeyboardOpened = false;
+      function addActionKey(row, label, ariaLabel, key, keyCode) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "keyboard-key keyboard-action";
+        button.setAttribute("aria-label", ariaLabel);
+        button.textContent = label;
+        button.addEventListener("click", function () {
+          sendGameKey(key, key, keyCode);
+        });
+        row.appendChild(button);
+      }
+
+      var keycapOrder = "UASDQWERTYIOPFGHJKLZXCVBNM0123456789";
+      var topRow = document.getElementById("keyboard-top-row");
+      var homeRow = document.getElementById("keyboard-home-row");
+      var bottomRow = document.getElementById("keyboard-bottom-row");
+
+      "QWERTYUIOP".split("").forEach(function (letter) {
+        addLetterKey(topRow, letter, keycapOrder.indexOf(letter));
       });
+      "ASDFGHJKL".split("").forEach(function (letter) {
+        addLetterKey(homeRow, letter, keycapOrder.indexOf(letter));
+      });
+      addActionKey(bottomRow, "⌫", "Backspace / Back", "ArrowLeft", 37);
+      "ZXCVBNM".split("").forEach(function (letter) {
+        addLetterKey(bottomRow, letter, keycapOrder.indexOf(letter));
+      });
+      addActionKey(bottomRow, "↵", "Enter / Next", "ArrowRight", 39);
+
+      bindPageButton("page-back", "ArrowLeft", 37);
+      bindPageButton("page-next", "ArrowRight", 39);
 
       function updateVisualViewport() {
         var viewport = window.visualViewport;
@@ -202,45 +305,6 @@
       }
       window.addEventListener("resize", updateVisualViewport);
 
-      function sendGameKey(key, code, keyCode) {
-        ["keydown", "keyup"].forEach(function (type) {
-          document.dispatchEvent(new KeyboardEvent(type, {
-            key: key, code: code, keyCode: keyCode, which: keyCode,
-            bubbles: true, cancelable: true
-          }));
-        });
-      }
-
-      mobileTyping.addEventListener("keydown", function (event) {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          sendGameKey("ArrowRight", "ArrowRight", 39);
-        } else if (event.key === "Backspace") {
-          event.preventDefault();
-          event.stopImmediatePropagation();
-          sendGameKey("ArrowLeft", "ArrowLeft", 37);
-        } else if (event.key.length === 1) {
-          // Let the native input event carry the character, avoiding duplicate key events.
-          event.stopImmediatePropagation();
-        }
-      }, true);
-
-      mobileTyping.addEventListener("keyup", function (event) {
-        if (event.key.length === 1 || event.key === "Enter" || event.key === "Backspace") {
-          event.stopImmediatePropagation();
-        }
-      }, true);
-
-      mobileTyping.addEventListener("input", function () {
-        var typed = mobileTyping.value;
-        mobileTyping.value = "";
-        Array.from(typed).forEach(function (character) {
-          var key = character.toUpperCase();
-          var code = /^[A-Z]$/.test(key) ? "Key" + key : "Unidentified";
-          sendGameKey(key, code, key.length === 1 ? key.charCodeAt(0) : 0);
-        });
-      });
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", startGame, { once: true });

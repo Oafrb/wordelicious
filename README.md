@@ -10,6 +10,8 @@ Serve this directory over HTTP (for example, `python -m http.server 8000`) and o
 
 The game keeps its original arrow-key controls. Enter also acts as Right Arrow, and Backspace also acts as Left Arrow.
 
+On narrow/mobile screens, a custom QWERTY keyboard appears beneath the game. Its letter keys type into the game, while the bottom-row keys handle Backspace and Enter/Next.
+
 ## License
 
 See [LICENSE.txt](LICENSE.txt) (MIT License, copyright Noah / Pea Studios, 2026). Keep this notice with redistributed copies.
