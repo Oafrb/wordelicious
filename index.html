@@ -103,23 +103,10 @@
         justify-content: center;
         gap: 4px;
         padding: 6px 5px max(5px, env(safe-area-inset-bottom, 0px));
-        border-top: 1px solid #a28ba8;
-        background: #17131a;
+        background: #000;
         touch-action: manipulation;
         user-select: none;
         -webkit-user-select: none;
-      }
-
-      .keyboard-heading {
-        display: flex;
-        height: 18px;
-        flex: 0 0 18px;
-        align-items: center;
-        gap: 6px;
-        padding-left: 3px;
-        color: #d8c4dc;
-        font: 11px/1 system-ui, sans-serif;
-        letter-spacing: .08em;
       }
 
       .keyboard-row {
@@ -155,12 +142,13 @@
         background-size: 100% 100%;
         image-rendering: pixelated;
         color: #fff;
-        font: 700 clamp(15px, 4.2vw, 18px)/1 system-ui, sans-serif;
-        text-shadow: 0 1px 1px #1b111c;
+        font: 600 14px/1 system-ui, sans-serif;
         box-shadow: 0 2px 0 #201721;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
       }
+
+      .keyboard-key { background-image: url("keyboard-key.png"); }
 
       .keyboard-key:active {
         filter: brightness(1.35);
@@ -180,6 +168,15 @@
       }
 
       .keyboard-action:active { background-color: #6a5570; }
+
+      .bitmap-glyph {
+        width: 18px;
+        height: 18px;
+        background-image: url("day_text.png");
+        background-repeat: no-repeat;
+        background-size: 800% 1600%;
+        image-rendering: pixelated;
+      }
     }
 
     #mobile-keyboard {
@@ -187,16 +184,12 @@
     }
 
     @media (pointer: coarse), (max-width: 700px) {
-      .keyboard-key {
-        background-image: url("keyboard-key.png");
-      }
-
       .keyboard-action {
         background-image: none;
       }
 
       #mobile-keyboard {
-        background-image: none;
+        background: #000;
       }
     }
 
@@ -209,7 +202,6 @@
       }
 
       #mobile-keyboard { gap: 3px; padding-top: 4px; }
-      .keyboard-heading { height: 15px; flex-basis: 15px; }
       .keyboard-action { font-size: 12px; }
       .keyboard-row { height: 40px; flex-basis: 40px; }
     }
@@ -225,7 +217,6 @@
     </div>
   </div>
   <section id="mobile-keyboard" aria-label="On-screen QWERTY keyboard">
-    <div class="keyboard-heading"><span>QWERTY KEYBOARD</span></div>
     <div class="keyboard-row" id="keyboard-top-row"></div>
     <div class="keyboard-row" id="keyboard-home-row"></div>
     <div class="keyboard-row" id="keyboard-bottom-row"></div>
@@ -260,7 +251,14 @@
         button.type = "button";
         button.className = "keyboard-key";
         button.setAttribute("aria-label", letter);
-        button.textContent = letter;
+        var glyph = document.createElement("span");
+        var index = letter.charCodeAt(0) - 65;
+        var column = index % 8;
+        var rowIndex = Math.floor(index / 8);
+        glyph.className = "bitmap-glyph";
+        glyph.setAttribute("aria-hidden", "true");
+        glyph.style.backgroundPosition = (column / 7 * 100) + "% " + (rowIndex / 15 * 100) + "%";
+        button.appendChild(glyph);
         button.addEventListener("click", function () {
           sendGameKey(letter, "Key" + letter, letter.charCodeAt(0));
         });
@@ -293,7 +291,7 @@
       "ZXCVBNM".split("").forEach(function (letter) {
         addLetterKey(bottomRow, letter);
       });
-      addActionKey(bottomRow, "↵", "Enter / Next", "ArrowRight", 39);
+      addActionKey(bottomRow, "GO", "GO / Enter / Next", "ArrowRight", 39);
 
       bindPageButton("page-back", "ArrowLeft", 37);
       bindPageButton("page-next", "ArrowRight", 39);
