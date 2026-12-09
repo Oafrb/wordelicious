@@ -15,3 +15,8 @@ On narrow/mobile screens, a custom QWERTY keyboard appears beneath the game. Its
 ## License
 
 See [LICENSE.txt](LICENSE.txt) (MIT License, copyright Noah / Pea Studios, 2026). Keep this notice with redistributed copies.
+
+## Shop
+
+The in-game SHOP uses earned money for a temporary clock slow, short-word suggestions, an expanded word-suggestion pack, and letter tokens. Shop unlocks are saved in the browser.
+

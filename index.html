@@ -309,7 +309,7 @@
       var openXhr = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function () {
         if (arguments[1] === "data.js") {
-          arguments[1] = "data.js?v=shop-20261209";
+          arguments[1] = "data.js?v=shop-20261209b";
         }
         return openXhr.apply(this, arguments);
       };
