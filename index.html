@@ -92,10 +92,11 @@
       border: 0;
       background: transparent;
       color: #fff;
-      font: 700 14px/1 monospace;
       letter-spacing: 1px;
       text-shadow: 1px 1px #000;
       touch-action: manipulation;
+      display: flex;
+      align-items: center;
     }
 
     #shop-backdrop {
@@ -108,7 +109,6 @@
       padding: 16px;
       box-sizing: border-box;
       background: rgb(0 0 0 / 88%);
-      font: 14px/1.45 monospace;
     }
 
     #shop-backdrop[aria-hidden="false"] { display: flex; }
@@ -135,17 +135,31 @@
       border-radius: 0;
       background: #111;
       color: #fff;
-      font: inherit;
       touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .shop-product { padding: 12px 0; border-top: 1px solid #444; }
-    .shop-product h3 { margin: 0 0 4px; font-size: 15px; }
+    .shop-product h3 { margin: 0 0 4px; }
     .shop-product p { margin: 0 0 8px; color: #ccc; }
     .shop-buy:disabled { opacity: .45; }
     #shop-message { min-height: 1.5em; color: #e8ff85; }
     .shop-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .shop-word { text-transform: uppercase; }
     .shop-letter { min-width: 34px; }
+    .game-font-text { display: flex; flex-wrap: wrap; align-items: center; max-width: 100%; }
+    .bitmap-glyph {
+      display: block;
+      flex: 0 0 10px;
+      width: 10px;
+      height: 13px;
+      background-image: url("day_text.png");
+      background-repeat: no-repeat;
+      background-size: 800% 1600%;
+      image-rendering: pixelated;
+    }
+    .bitmap-space { flex: 0 0 5px; width: 5px; height: 13px; }
+    .bitmap-label { display: flex; align-items: center; justify-content: center; }
 
     @media (pointer: coarse), (max-width: 700px) {
       :root {
@@ -206,7 +220,6 @@
         background-size: 100% 100%;
         image-rendering: pixelated;
         color: #fff;
-        font: 600 14px/1 system-ui, sans-serif;
         box-shadow: none;
         touch-action: manipulation;
         -webkit-tap-highlight-color: transparent;
@@ -234,20 +247,6 @@
         background-image: none;
       }
 
-      .bitmap-glyph {
-        width: 10px;
-        height: 13px;
-        background-image: url("day_text.png");
-        background-repeat: no-repeat;
-        background-size: 800% 1600%;
-        image-rendering: pixelated;
-      }
-
-      .bitmap-label {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
     }
 
     #mobile-keyboard {
@@ -309,7 +308,7 @@
       var openXhr = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function () {
         if (arguments[1] === "data.js") {
-          arguments[1] = "data.js?v=shop-20261209b";
+          arguments[1] = "data.js?v=shop-font-20261209";
         }
         return openXhr.apply(this, arguments);
       };
@@ -334,13 +333,48 @@
         return runtime && runtime.globalVars && Number(runtime.globalVars.money) || 0;
       }
 
+      function setGameFont(element, text) {
+        var label = String(text);
+        var order = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+        var glyphs = document.createElement("span");
+        glyphs.className = "game-font-text";
+        glyphs.setAttribute("aria-hidden", "true");
+        element.replaceChildren();
+        element.setAttribute("aria-label", label);
+        Array.from(label).forEach(function (character) {
+          var index = order.indexOf(character);
+          if (character === "$") index = 79;
+          if (character === " ") {
+            var space = document.createElement("span");
+            space.className = "bitmap-space";
+            glyphs.appendChild(space);
+            return;
+          }
+          if (index < 0) {
+            var gap = document.createElement("span");
+            gap.className = "bitmap-space";
+            glyphs.appendChild(gap);
+            return;
+          }
+          var glyph = document.createElement("span");
+          glyph.className = "bitmap-glyph";
+          glyph.style.backgroundPosition = (index % 8 / 7 * 100) + "% " + (Math.floor(index / 8) / 15 * 100) + "%";
+          glyphs.appendChild(glyph);
+        });
+        element.appendChild(glyphs);
+      }
+
+      document.querySelectorAll("#shop-open, #shop-title, #shop-close, .shop-buy, .shop-product h3, .shop-product p").forEach(function (element) {
+        setGameFont(element, element.textContent.trim());
+      });
+
       function saveShop() {
         state.time = timeCredit;
         try { localStorage.setItem("wordelicious-shop", JSON.stringify(state)); } catch (_) {}
       }
 
       function renderShop() {
-        document.getElementById("shop-balance").textContent = "Money: $" + Math.floor(getBalance());
+        setGameFont(document.getElementById("shop-balance"), "Money: $" + Math.floor(getBalance()));
         document.querySelectorAll(".shop-buy").forEach(function (button) {
           button.disabled = getBalance() < Number(button.dataset.item === "time" ? 100 : button.dataset.item === "easy" ? 75 : button.dataset.item === "dictionary" ? 150 : 50);
         });
@@ -352,7 +386,7 @@
         if (timeCredit > 0) {
           var useTime = document.createElement("button");
           useTime.type = "button"; useTime.className = "shop-word";
-          useTime.textContent = "USE TIME BOOST (" + timeCredit + ")";
+          setGameFont(useTime, "USE TIME BOOST (" + timeCredit + ")");
           useTime.addEventListener("click", activateTimeBoost);
           timeTools.appendChild(useTime);
         }
@@ -361,11 +395,11 @@
         if (state.letters > 0) {
           "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (letter) {
             var key = document.createElement("button");
-            key.type = "button"; key.className = "shop-letter"; key.textContent = letter;
+            key.type = "button"; key.className = "shop-letter"; setGameFont(key, letter);
             key.addEventListener("click", function () { closeShop(); sendGameKey(letter, "Key" + letter, letter.charCodeAt(0)); state.letters--; saveShop(); renderShop(); });
             document.querySelector('[data-tools="letters"]').appendChild(key);
           });
-          var remaining = document.createElement("span"); remaining.textContent = " " + state.letters + " left";
+          var remaining = document.createElement("span"); setGameFont(remaining, " " + state.letters + " left");
           document.querySelector('[data-tools="letters"]').appendChild(remaining);
         }
       }
@@ -373,13 +407,13 @@
       function addWordButtons(container, words) {
         words.forEach(function (word) {
           var button = document.createElement("button");
-          button.type = "button"; button.className = "shop-word"; button.textContent = word;
+          button.type = "button"; button.className = "shop-word"; setGameFont(button, word);
           button.addEventListener("click", function () {
             closeShop();
             word.split("").forEach(function (letter, index) {
               window.setTimeout(function () { sendGameKey(letter, "Key" + letter, letter.charCodeAt(0)); }, index * 80);
             });
-            shopMessage.textContent = word + " sent to the game.";
+            setGameFont(shopMessage, word + " sent to the game.");
           });
           container.appendChild(button);
         });
@@ -400,16 +434,16 @@
         button.addEventListener("click", function () {
           var runtime = getGameRuntime();
           var vars = runtime && runtime.globalVars;
-          if (!vars || typeof vars.money !== "number") { shopMessage.textContent = "The game balance is not ready yet."; return; }
+          if (!vars || typeof vars.money !== "number") { setGameFont(shopMessage, "The game balance is not ready yet."); return; }
           var id = button.dataset.item;
           var cost = id === "time" ? 100 : id === "easy" ? 75 : id === "dictionary" ? 150 : 50;
-          if (vars.money < cost) { shopMessage.textContent = "Not enough money yet."; return; }
-          if ((id === "easy" && state.easy) || (id === "dictionary" && state.dictionary)) { shopMessage.textContent = "You already own this pack."; return; }
+          if (vars.money < cost) { setGameFont(shopMessage, "Not enough money yet."); return; }
+          if ((id === "easy" && state.easy) || (id === "dictionary" && state.dictionary)) { setGameFont(shopMessage, "You already own this pack."); return; }
           vars.money -= cost;
-          if (id === "time") { timeCredit++; shopMessage.textContent = "Time boost added. Use it from the SHOP while playing."; }
-          if (id === "easy") { state.easy = true; shopMessage.textContent = "Easy word suggestions unlocked."; }
-          if (id === "dictionary") { state.dictionary = true; shopMessage.textContent = "More word suggestions unlocked."; }
-          if (id === "letters") { state.letters += 5; shopMessage.textContent = "Five letter tokens added."; }
+          if (id === "time") { timeCredit++; setGameFont(shopMessage, "Time boost added. Use it from the SHOP while playing."); }
+          if (id === "easy") { state.easy = true; setGameFont(shopMessage, "Easy word suggestions unlocked."); }
+          if (id === "dictionary") { state.dictionary = true; setGameFont(shopMessage, "More word suggestions unlocked."); }
+          if (id === "letters") { state.letters += 5; setGameFont(shopMessage, "Five letter tokens added."); }
           saveShop(); renderShop();
         });
       });
@@ -423,7 +457,7 @@
         runtime.Ff = 0.75;
         timeCredit--;
         saveShop();
-        shopMessage.textContent = "Game clock slowed for 60 seconds.";
+        setGameFont(shopMessage, "Game clock slowed for 60 seconds.");
         renderShop();
         timeBoostTimer = window.setTimeout(function () { runtime.Ff = originalTimeScale; timeBoostTimer = null; }, 60000);
       }
