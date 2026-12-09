@@ -230,6 +230,14 @@
   <script src="c2runtime.js"></script>
   <script>
     (function () {
+      var openXhr = XMLHttpRequest.prototype.open;
+      XMLHttpRequest.prototype.open = function () {
+        if (arguments[1] === "data.js") {
+          arguments[1] = "data.js?v=orders-any-key-20261209";
+        }
+        return openXhr.apply(this, arguments);
+      };
+
       function startGame() {
         cr_createRuntime("c2canvas");
       }
