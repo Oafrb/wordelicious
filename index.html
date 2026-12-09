@@ -83,6 +83,70 @@
       display: none;
     }
 
+    #shop-open {
+      position: fixed;
+      z-index: 12;
+      top: max(8px, env(safe-area-inset-top, 0px));
+      left: max(8px, env(safe-area-inset-left, 0px));
+      padding: 5px 8px;
+      border: 0;
+      background: transparent;
+      color: #fff;
+      font: 700 14px/1 monospace;
+      letter-spacing: 1px;
+      text-shadow: 1px 1px #000;
+      touch-action: manipulation;
+    }
+
+    #shop-backdrop {
+      position: fixed;
+      z-index: 20;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+      background: rgb(0 0 0 / 88%);
+      font: 14px/1.45 monospace;
+    }
+
+    #shop-backdrop[aria-hidden="false"] { display: flex; }
+
+    #shop-panel {
+      width: min(460px, 100%);
+      max-height: min(84dvh, 680px);
+      overflow: auto;
+      padding: 16px;
+      box-sizing: border-box;
+      border: 2px solid #fff;
+      background: #000;
+      color: #fff;
+      overscroll-behavior: contain;
+    }
+
+    #shop-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    #shop-heading h2 { margin: 0; font-size: 20px; }
+    #shop-balance { margin: 8px 0 14px; }
+    .shop-close, .shop-buy, .shop-word, .shop-letter {
+      min-height: 38px;
+      padding: 8px 10px;
+      border: 1px solid #777;
+      border-radius: 0;
+      background: #111;
+      color: #fff;
+      font: inherit;
+      touch-action: manipulation;
+    }
+    .shop-product { padding: 12px 0; border-top: 1px solid #444; }
+    .shop-product h3 { margin: 0 0 4px; font-size: 15px; }
+    .shop-product p { margin: 0 0 8px; color: #ccc; }
+    .shop-buy:disabled { opacity: .45; }
+    #shop-message { min-height: 1.5em; color: #e8ff85; }
+    #shop-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .shop-word { text-transform: uppercase; }
+    .shop-letter { min-width: 34px; }
+
     @media (pointer: coarse), (max-width: 700px) {
       :root {
         --minimum-keyboard-height: calc(180px + env(safe-area-inset-bottom, 0px));
@@ -224,6 +288,18 @@
     <div class="keyboard-row" id="keyboard-home-row"></div>
     <div class="keyboard-row" id="keyboard-bottom-row"></div>
   </section>
+  <button id="shop-open" type="button" aria-haspopup="dialog">SHOP</button>
+  <div id="shop-backdrop" aria-hidden="true">
+    <section id="shop-panel" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div id="shop-heading"><h2 id="shop-title">SHOP</h2><button class="shop-close" id="shop-close" type="button">CLOSE</button></div>
+      <p id="shop-balance">Money: $0</p>
+      <p id="shop-message" aria-live="polite"></p>
+      <div class="shop-product"><h3>Extra time — $100</h3><p>Slow the game clock to give yourself more time. Buy it here, then use it while playing.</p><button class="shop-buy" data-item="time" type="button">BUY TIME</button><div class="shop-tools" data-tools="time"></div></div>
+      <div class="shop-product"><h3>Easy words — $75</h3><p>Unlock a set of short, common words as quick word suggestions.</p><button class="shop-buy" data-item="easy" type="button">BUY WORDS</button><div class="shop-tools" data-tools="easy"></div></div>
+      <div class="shop-product"><h3>Dictionary expansion — $150</h3><p>Unlock more word suggestions to help you find a valid entry.</p><button class="shop-buy" data-item="dictionary" type="button">EXPAND</button><div class="shop-tools" data-tools="dictionary"></div></div>
+      <div class="shop-product"><h3>Letters — $50</h3><p>Buy five letter tokens. Tap a letter to send it to the game.</p><button class="shop-buy" data-item="letters" type="button">BUY 5 LETTERS</button><div class="shop-tools" data-tools="letters"></div></div>
+    </section>
+  </div>
 
   <script src="keyboard-controls.js"></script>
   <script src="jquery-2.1.1.min.js"></script>
@@ -233,7 +309,7 @@
       var openXhr = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function () {
         if (arguments[1] === "data.js") {
-          arguments[1] = "data.js?v=orders-any-key-20261209";
+          arguments[1] = "data.js?v=shop-20261209";
         }
         return openXhr.apply(this, arguments);
       };
@@ -241,6 +317,117 @@
       function startGame() {
         cr_createRuntime("c2canvas");
       }
+
+      var shopBackdrop = document.getElementById("shop-backdrop");
+      var shopMessage = document.getElementById("shop-message");
+      var timeBoostTimer = null;
+      var state = { easy: false, dictionary: false, letters: 0, time: 0 };
+      try { state = Object.assign(state, JSON.parse(localStorage.getItem("wordelicious-shop") || "{}")); } catch (_) {}
+      var timeCredit = Number(state.time) || 0;
+
+      function getGameRuntime() {
+        return typeof cr_getC2Runtime === "function" ? cr_getC2Runtime() : null;
+      }
+
+      function getBalance() {
+        var runtime = getGameRuntime();
+        return runtime && runtime.globalVars && Number(runtime.globalVars.money) || 0;
+      }
+
+      function saveShop() {
+        state.time = timeCredit;
+        try { localStorage.setItem("wordelicious-shop", JSON.stringify(state)); } catch (_) {}
+      }
+
+      function renderShop() {
+        document.getElementById("shop-balance").textContent = "Money: $" + Math.floor(getBalance());
+        document.querySelectorAll(".shop-buy").forEach(function (button) {
+          button.disabled = getBalance() < Number(button.dataset.item === "time" ? 100 : button.dataset.item === "easy" ? 75 : button.dataset.item === "dictionary" ? 150 : 50);
+        });
+        document.querySelector('[data-tools="easy"]').replaceChildren();
+        document.querySelector('[data-tools="dictionary"]').replaceChildren();
+        document.querySelector('[data-tools="letters"]').replaceChildren();
+        var timeTools = document.querySelector('[data-tools="time"]');
+        timeTools.replaceChildren();
+        if (timeCredit > 0) {
+          var useTime = document.createElement("button");
+          useTime.type = "button"; useTime.className = "shop-word";
+          useTime.textContent = "USE TIME BOOST (" + timeCredit + ")";
+          useTime.addEventListener("click", activateTimeBoost);
+          timeTools.appendChild(useTime);
+        }
+        if (state.easy) addWordButtons(document.querySelector('[data-tools="easy"]'), ["CAT", "DOG", "SUN", "TEA", "PIE", "EGG"]);
+        if (state.dictionary) addWordButtons(document.querySelector('[data-tools="dictionary"]'), ["BREAD", "APPLE", "CHEESE", "COFFEE", "COOKIE", "SALAD", "SOUP", "PASTA", "TOMATO", "PIZZA"]);
+        if (state.letters > 0) {
+          "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(function (letter) {
+            var key = document.createElement("button");
+            key.type = "button"; key.className = "shop-letter"; key.textContent = letter;
+            key.addEventListener("click", function () { closeShop(); sendGameKey(letter, "Key" + letter, letter.charCodeAt(0)); state.letters--; saveShop(); renderShop(); });
+            document.querySelector('[data-tools="letters"]').appendChild(key);
+          });
+          var remaining = document.createElement("span"); remaining.textContent = " " + state.letters + " left";
+          document.querySelector('[data-tools="letters"]').appendChild(remaining);
+        }
+      }
+
+      function addWordButtons(container, words) {
+        words.forEach(function (word) {
+          var button = document.createElement("button");
+          button.type = "button"; button.className = "shop-word"; button.textContent = word;
+          button.addEventListener("click", function () {
+            closeShop();
+            word.split("").forEach(function (letter, index) {
+              window.setTimeout(function () { sendGameKey(letter, "Key" + letter, letter.charCodeAt(0)); }, index * 80);
+            });
+            shopMessage.textContent = word + " sent to the game.";
+          });
+          container.appendChild(button);
+        });
+      }
+
+      function closeShop() {
+        shopBackdrop.setAttribute("aria-hidden", "true");
+        if (typeof cr_setSuspended === "function") cr_setSuspended(false);
+      }
+      document.getElementById("shop-open").addEventListener("click", function () {
+        renderShop(); shopBackdrop.setAttribute("aria-hidden", "false");
+        if (typeof cr_setSuspended === "function") cr_setSuspended(true);
+      });
+      document.getElementById("shop-close").addEventListener("click", closeShop);
+      shopBackdrop.addEventListener("click", function (event) { if (event.target === shopBackdrop) closeShop(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeShop(); });
+      document.querySelectorAll(".shop-buy").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var runtime = getGameRuntime();
+          var vars = runtime && runtime.globalVars;
+          if (!vars || typeof vars.money !== "number") { shopMessage.textContent = "The game balance is not ready yet."; return; }
+          var id = button.dataset.item;
+          var cost = id === "time" ? 100 : id === "easy" ? 75 : id === "dictionary" ? 150 : 50;
+          if (vars.money < cost) { shopMessage.textContent = "Not enough money yet."; return; }
+          if ((id === "easy" && state.easy) || (id === "dictionary" && state.dictionary)) { shopMessage.textContent = "You already own this pack."; return; }
+          vars.money -= cost;
+          if (id === "time") { timeCredit++; shopMessage.textContent = "Time boost added. Use it from the SHOP while playing."; }
+          if (id === "easy") { state.easy = true; shopMessage.textContent = "Easy word suggestions unlocked."; }
+          if (id === "dictionary") { state.dictionary = true; shopMessage.textContent = "More word suggestions unlocked."; }
+          if (id === "letters") { state.letters += 5; shopMessage.textContent = "Five letter tokens added."; }
+          saveShop(); renderShop();
+        });
+      });
+      function activateTimeBoost() {
+        var runtime = getGameRuntime();
+        if (!runtime || timeCredit < 1) return;
+        if (typeof cr_setSuspended === "function") cr_setSuspended(false);
+        shopBackdrop.setAttribute("aria-hidden", "true");
+        if (timeBoostTimer) window.clearTimeout(timeBoostTimer);
+        var originalTimeScale = typeof runtime.Ff === "number" ? runtime.Ff : 1;
+        runtime.Ff = 0.75;
+        timeCredit--;
+        saveShop();
+        shopMessage.textContent = "Game clock slowed for 60 seconds.";
+        renderShop();
+        timeBoostTimer = window.setTimeout(function () { runtime.Ff = originalTimeScale; timeBoostTimer = null; }, 60000);
+      }
+      window.setInterval(function () { if (shopBackdrop.getAttribute("aria-hidden") === "false") renderShop(); }, 1000);
 
       function sendGameKey(key, code, keyCode) {
         ["keydown", "keyup"].forEach(function (type) {
